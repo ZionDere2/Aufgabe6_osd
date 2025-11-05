@@ -36,6 +36,18 @@ Aber Vorsicht: bei Division auf `int`s wird immer zur Null abgerundet, während 
 Hilfsfunktion `float normalize(int value, int max)` ? :-) )
 */
 Canvas swatch_red_green(Canvas c) {
+    int width = canvas_width(c);
+    int height = canvas_height(c);
+
+    for (int y = 0; y < height; y++) {
+        float g = (height > 1) ? ((float)y / (float)(height - 1)) : 0.0f;
+        for (int x = 0; x < width; x++) {
+            float r = (width > 1) ? ((float)x / (float)(width - 1)) : 0.0f;
+            c = canvas_set_r(c, x, y, r);
+            c = canvas_set_g(c, x, y, g);
+        }
+    }
+
     return c;
 }
 
@@ -55,6 +67,15 @@ Schreiben Sie die Funktion so, dass der jeweils richtige `channel` des Pixels mi
 erhält.
 */
 Canvas canvas_set_channel(Canvas c, int x, int y, ColorChannel channel, float v) {
+    switch (channel) {
+    case Red:
+        return canvas_set_r(c, x, y, v);
+    case Green:
+        return canvas_set_g(c, x, y, v);
+    case Blue:
+        return canvas_set_b(c, x, y, v);
+    }
+
     return c;
 }
 
@@ -68,6 +89,18 @@ Alle nicht in den Parametern angegeben Farbkanäle sollen unverändert bleiben.
 Setzten Sie _erst_ den Farbkanal `channel_x`, und _danach_ `channel_y`. Bonusdenkaufgabe: in welchen Fällen ist die Reihenfolge relevant?
 */
 Canvas swatch_rgb(Canvas c, ColorChannel channel_x, ColorChannel channel_y) {
+    int width = canvas_width(c);
+    int height = canvas_height(c);
+
+    for (int y = 0; y < height; y++) {
+        float value_y = (height > 1) ? ((float)y / (float)(height - 1)) : 0.0f;
+        for (int x = 0; x < width; x++) {
+            float value_x = (width > 1) ? ((float)x / (float)(width - 1)) : 0.0f;
+            c = canvas_set_channel(c, x, y, channel_x, value_x);
+            c = canvas_set_channel(c, x, y, channel_y, value_y);
+        }
+    }
+
     return c;
 }
 
@@ -91,9 +124,9 @@ Flieder wäre dann z.B. (rot 219, grün 209, blau 255).
 */
 RGB lilac() {
     RGB color;
-    color.r = 0.0;
-    color.g = 0.0;
-    color.b = 0.0;
+    color.r = 0.86f;
+    color.g = 0.82f;
+    color.b = 1.0f;
     return color;
 }
 
@@ -104,6 +137,9 @@ Kanäle gleichzeitig ansteuern!
 Setzen Sie die Farbe des Pixels mit Koordinate `(x, y)` auf die von `color` repräsentierte Farbe.
 */
 Canvas canvas_set_rgb_struct(Canvas c, int x, int y, RGB color) {
+    c = canvas_set_r(c, x, y, color.r);
+    c = canvas_set_g(c, x, y, color.g);
+    c = canvas_set_b(c, x, y, color.b);
     return c;
 }
 
@@ -115,7 +151,9 @@ und den Blauwert mit 0.1140 multipliziert, und die Resultate addiert.
 Der Grauton mit dieser Helligkeit setzt alle drei Farbkanäle auf diesen Wert.
 */
 RGB rgb_to_gray(RGB color) {
-    return color;
+    float brightness = color.r * 0.2989f + color.g * 0.587f + color.b * 0.1140f;
+    RGB gray = {brightness, brightness, brightness};
+    return gray;
 }
 
 /*
@@ -129,5 +167,20 @@ Funktionen in einer Hilfsfunktion zusammenfassen welche die Farbe an der gegeben
 Wert vom Typ `RGB` zurück gibt.
 */
 Canvas canvas_to_gray(Canvas c) {
+    int width = canvas_width(c);
+    int height = canvas_height(c);
+
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            RGB current;
+            current.r = canvas_get_r(c, x, y);
+            current.g = canvas_get_g(c, x, y);
+            current.b = canvas_get_b(c, x, y);
+
+            RGB gray = rgb_to_gray(current);
+            c = canvas_set_rgb_struct(c, x, y, gray);
+        }
+    }
+
     return c;
 }
